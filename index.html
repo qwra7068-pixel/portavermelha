@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat IA Local - Conversas privadas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Arial,sans-serif}
+body{background:#0b141a;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:6px}
+#app{width:100%;max-width:700px;height:min(96vh,900px);min-height:560px;display:flex;flex-direction:column;background:#0b141a;border:1px solid #1f2c33;border-radius:12px;overflow:hidden;position:relative}
+header{background:#202c33;padding:7px 10px;display:flex;gap:9px;align-items:center;flex-shrink:0}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0}
+.av.s{width:28px;height:28px;font-size:10px}
+.t{flex:1;min-width:0}
+.gn{color:#e9edef;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs{color:#8696a0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs b{color:#00d99a}
+.hi{display:flex;gap:12px;color:#aebac1;font-size:15px;cursor:pointer}
+#strip{display:flex;gap:5px;padding:6px 10px;background:#111b21;overflow-x:auto;flex-shrink:0}
+#strip::-webkit-scrollbar{height:0}
+.ch{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:40px}
+.ch span{color:#8696a0;font-size:8px;max-width:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msgs{flex:1;overflow-y:auto;padding:10px 8px 4px}
+#msgs::-webkit-scrollbar{width:5px}
+#msgs::-webkit-scrollbar-thumb{background:#374248}
+.sys{text-align:center;margin:6px auto;max-width:90%}
+.sys span{background:#182229;color:#8696a0;font-size:10.5px;padding:4px 9px;border-radius:7px;display:inline-block}
+.nr{text-align:center;color:#7fbfa9;font-size:11px;font-style:italic;margin:6px auto;max-width:93%;line-height:1.4}
+.r{display:flex;gap:6px;margin-bottom:3px;align-items:flex-end;max-width:91%}
+.r.me{margin-left:auto;flex-direction:row-reverse}
+.b{background:#202c33;padding:5px 8px 6px;border-radius:9px;border-top-left-radius:2px;position:relative;min-width:60px}
+.r.me .b{background:#005c4b;border-radius:9px;border-top-right-radius:2px}
+.w{font-size:11.5px;font-weight:700;display:block;margin-bottom:1px}
+.x{color:#e9edef;font-size:13.5px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
+.m{font-size:9px;color:#8696a0;text-align:right;margin-top:1px}
+.r.me .m{color:#9fd9c9}
+.rx{position:absolute;bottom:-8px;left:5px;background:#233138;border-radius:9px;padding:0 5px;font-size:10px}
+footer{background:#111b21;padding:6px;display:flex;gap:5px;align-items:center;flex-shrink:0}
+#inp{flex:1;background:#202c33;border:0;border-radius:18px;padding:9px 12px;color:#e9edef;font-size:14px;outline:0;resize:none;max-height:64px;font-family:inherit}
+.fb{width:36px;height:36px;border-radius:50%;background:#00a884;border:0;color:#0b141a;font-size:15px;cursor:pointer;flex-shrink:0}
+.fb.a{background:#202c33;color:#aebac1;font-size:13px;width:31px;height:31px}
+.fb.f{background:#7b1fa2;color:#fff}
+#bar{display:flex;justify-content:space-between;align-items:center;padding:3px 10px 5px;background:#111b21;font-size:10px;color:#8696a0}
+#bar b{color:#00d99a}
+#bar button{background:#202c33;border:0;color:#aebac1;font-size:10px;padding:2px 7px;border-radius:4px;cursor:pointer}
+.ai-status{font-size:10px;color:#9aaab3;padding:4px 10px;background:#101a20}.ai-status b{color:#00d99a}.ai-status.err b{color:#ff7373}
+#ov{position:absolute;inset:0;background:#0b141a;display:none;flex-direction:column;padding:12px;z-index:5;overflow-y:auto}
+#ov.on{display:flex}
+#nickGate{position:absolute;inset:0;z-index:20;background:rgba(4,12,16,.96);display:flex;align-items:center;justify-content:center;padding:22px}
+#nickCard{width:100%;max-width:390px;background:#202c33;border:1px solid #34434b;border-radius:14px;padding:20px;color:#e9edef;box-shadow:0 16px 48px #0009}
+#nickCard h2{font-size:19px;margin-bottom:8px}
+#nickCard p{font-size:13px;color:#aebac1;line-height:1.45;margin-bottom:14px}
+#themeSelect{width:100%;margin:0 0 10px;background:#0b141a;border:1px solid #46545c;border-radius:8px;padding:12px;color:#fff;font-size:14px;outline:0}
+#nickInput{width:100%;background:#0b141a;border:1px solid #46545c;border-radius:8px;padding:12px;color:#fff;font-size:16px;outline:0}
+#nickGo{width:100%;margin-top:12px;border:0;border-radius:8px;padding:11px;background:#00a884;color:#06231c;font-weight:700;font-size:14px;cursor:pointer}
+.oh{display:flex;justify-content:space-between;color:#e9edef;font-size:13px;font-weight:600;margin-bottom:8px}
+.mr{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #1f2c33;font-size:12px;color:#e9edef}
+.mr small{display:block;color:#8696a0;font-size:10px}
+
+#pvOverlay{position:absolute;inset:0;z-index:12;background:#0b141a;display:none;flex-direction:column}
+#pvOverlay.on{display:flex}
+#pvHead{background:#202c33;padding:9px 11px;display:flex;align-items:center;gap:9px;flex-shrink:0}
+#pvBack{border:0;background:transparent;color:#e9edef;font-size:22px;cursor:pointer;padding:0 5px}
+#pvNames{flex:1;min-width:0;color:#e9edef;font-size:13px;font-weight:700}
+#pvNotice{font-size:10px;color:#f0c674;background:#332b1a;padding:7px 10px;text-align:center}
+#pvStyleBar{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#111b21;color:#aebac1;font-size:11px;flex-shrink:0}
+#pvStyle{flex:1;min-width:0;background:#202c33;border:1px solid #46545c;border-radius:7px;padding:7px 9px;color:#e9edef;font-size:12px}
+#pvStyleHint{color:#8696a0;font-size:10px}
+#pvMsgs{flex:1;overflow-y:auto;padding:10px 8px 4px}
+#pvBar{background:#111b21;padding:7px;display:flex;gap:6px;align-items:center}
+#pvInput{flex:1;min-width:0;background:#202c33;border:0;border-radius:18px;padding:10px 12px;color:#e9edef;font-size:14px;outline:0;resize:none;max-height:70px}
+#pvSend{width:38px;height:38px;border-radius:50%;background:#00a884;border:0;color:#0b141a;font-size:16px;cursor:pointer}
+.pv-empty{color:#8696a0;text-align:center;font-size:12px;margin:22px 12px}
+.ch,.mr,.w{cursor:pointer}
+.w:hover,.mr:hover,.ch:hover span{text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="av" style="background:#e91e63">S</div>
+  <div class="t"><div class="gn" id="roomTitle">Sala de conversa</div><div class="gs" id="gs"><b>9 online</b> · 10 participantes · sem pudor</div></div>
+  <div class="hi"><span id="bm">👥</span><span id="bp">⏸</span></div>
+</header>
+<div id="strip"></div>
+<div id="aiStatus" class="ai-status">IA online: <b>verificando conexão...</b></div>
+<div id="msgs"><div class="sys"><span id="fb">Carregando a sala...</span></div></div>
+<div id="bar"><div>Speed <button id="sp">1x</button></div><div><b id="ct">0</b> · <span id="me2">Você</span> <button id="bn">✏️</button></div><div><button id="bc">limpar</button></div></div>
+<footer><button class="fb a" id="be">😏</button><button class="fb f" id="bf">🔥</button><textarea id="inp" rows="1" placeholder="Escreve e eles respondem..."></textarea><button class="fb" id="bs">➤</button></footer>
+<div id="ov"><div class="oh">Participantes <span id="ox">✕</span></div><div id="ol"></div></div>
+
+<div id="pvOverlay" aria-hidden="true">
+  <div id="pvHead">
+    <button id="pvBack" title="Voltar para a sala" aria-label="Voltar para a sala">‹</button>
+    <div class="av s" id="pvAvatar"></div>
+    <div id="pvNames">Conversa privada</div>
+    <button id="pvClose" title="Fechar conversa" style="background:transparent;border:0;color:#e9edef;font-size:19px;cursor:pointer">✕</button>
+  </div>
+  <div id="pvNotice"></div>
+  <div id="pvStyleBar"><label for="pvStyle">Estilo:</label><select id="pvStyle"><option value="natural">Natural</option><option value="intenso" selected>Intenso</option></select><span id="pvStyleHint">Mais direto e provocador</span></div>
+  <div id="pvMsgs"><div class="pv-empty">Esta conversa é visível somente nesta janela.</div></div>
+  <div id="pvBar">
+    <textarea id="pvInput" rows="1" placeholder="Mensagem privada..."></textarea>
+    <button id="pvSend" aria-label="Enviar mensagem privada">➤</button>
+  </div>
+</div>
+
+<div id="nickGate"><div id="nickCard"><h2>Entre na sala</h2><p>Escolha o tema da sala e digite o nick pelo qual os personagens vão reconhecer você.</p><label for="themeSelect" style="display:block;color:#c4d0d5;font-size:12px;margin:0 0 5px">Tema da sala</label><select id="themeSelect"><option value="cornos">Corno, puta e comedor</option><option value="fetiches">Fetiches</option><option value="sexo_extremo">Sexo extremo</option><option value="bdsm">Dominador e escravo (BDSM consensual)</option></select><input id="nickInput" maxlength="20" autocomplete="nickname" placeholder="Seu nick"><button id="nickGo">Entrar na sala</button></div></div>
+</div>
+<script src="/config.js"></script>
+<script>
+// Endereço do backend hospedado no Render. Edite config.js após o deploy.
+
+window.onerror=function(m){var f=document.getElementById('fb');if(f){f.parentNode.style.display='block';f.textContent='ERRO: '+m}};
+var K='sala_v4',S='Corno, puta e comedor',THEME='cornos',ME={n:'Você'},P=false,SP=1,CH=null,N=0,M=[],ULT=null;
+var PV={active:false,who:null,wasPaused:false,messages:[],archive:{},style:'intenso'};
+var THEMES={cornos:{label:'Corno, puta e comedor',prompt:'Dinâmicas adultas fictícias de cuckolding consensual, flerte e relações entre adultos.'},fetiches:{label:'Fetiches',prompt:'Fetiches adultos tratados com respeito, comunicação clara, consentimento e limites.'},sexo_extremo:{label:'Sexo extremo',prompt:'Fantasias adultas intensas, sempre não gráficas, consensuais e sem violência real.'},bdsm:{label:'Dominador e escravo (BDSM consensual)',prompt:'BDSM entre adultos, com papéis consensuais de dominador e submisso, limites combinados e palavra de segurança.'}};
+function aplicarTema(t){THEME=THEMES[t]?t:'cornos';S=THEMES[THEME].label;var title=G('roomTitle');if(title)title.textContent='Sala: '+S;var gs=G('gs');if(gs)gs.innerHTML='<b>9 online</b> · 10 participantes · '+E(S);}
+
+var C={
+nilton:{n:'Seu Nilton',c:'#8d6e63',r:'o corno manso, 52, goza em 3 bombadas e pede desculpa',e:'N'},
+jussara:{n:'Jussara',c:'#c2185b',r:'a esposa do Nilton, 38, dá pra outro e o marido lê',e:'J'},
+vania:{n:'Vânia',c:'#d81b60',r:'puta assumida, 34, molhada 24h, zero vergonha',e:'V'},
+tamires:{n:'Tamires',c:'#7b1fa2',r:'bi, 29, chupa olhando no olho',e:'T'},
+leo:{n:'Léo Alfa',c:'#ef6c00',r:'macho alfa, 31, soca fundo e conta vantagem',e:'L'},
+fabio:{n:'Dr. Fábio',c:'#00695c',r:'come casada no almoço, 41, devagar e fundo',e:'F'},
+bianca:{n:'Bianca',c:'#ad1457',r:'novinha, 21, goza rápido e pede mais',e:'B'},
+ze:{n:'Zé Bicudo',c:'#5d4037',r:'velho tarado, 63, Viagra e muita língua',e:'Z'},
+douglas:{n:'Douglas',c:'#0277bd',r:'gado novinho, 19, chupa ajoelhado',e:'D'}};
+var ID=Object.keys(C);
+function nm(i){return C[i].n.split(' ')[0].toLowerCase()}
+function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+var sacos=new Map(), anterior=new Map();
+function P1(a){
+  var s=sacos.get(a);
+  if(!s||!s.length){
+    s=a.slice();
+    sacos.set(a,s);
+  }
+  var i=Math.floor(Math.random()*s.length);
+  if(s.length>1&&s[i]===anterior.get(a)) i=(i+1)%s.length;
+  var item=s.splice(i,1)[0];
+  anterior.set(a,item);
+  return item;
+}
+function E(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function H(){var d=new Date();return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function G(i){return document.getElementById(i)}
+function eco(t){var w=t.trim().split(/\s+/);return w.slice(0,4).join(' ')+(w.length>4?'…':'')}
+function U(s){return s.replace(/{U}/g,ME.n).replace(/{Q}/g,ME._q||'isso')}
+
+var A={
+nilton:['Dormi no sofá de novo, de pau duro e sem coragem de entrar no quarto.','A Jussara chegou 3h com a buceta vermelha e disse que era o vento. Vento não deixa marca de boca.','Paguei o motel da Vânia e fiquei na recepção feito idiota, de pau na mão.','Tentei transar ontem: três bombadas, gozei, pedi desculpa.','Botei câmera no quarto e vi coisas que ela nunca fez comigo.'],
+jussara:['Nilton, a toalha molhada de novo. Igualzinho você: molhada e largada.','Cheguei 3h com a calcinha na bolsa e o corno nem perguntou.','Meu marido é ótimo em tudo. Menos na cama: rápido, educado e pedindo desculpa.','O Fábio falou no meu ouvido o que ia fazer e eu fiquei molhada na mesa do serviço.','Na '+S+' eu sou a única casada que dá pra outro. E o marido tá aqui lendo.'],
+vania:['Acordei com a buceta molhada e o Nilton acordou de pau na mão, sem coragem.','Saí do banho de toalha, o quarto tá quente e a toalha já caiu.','Hoje o dia é pra anal. Já lubrifiquei e já preparei o cu.','Usei o brinquedo e ele ganhou de muito macho dessa '+S+'. Quatro vezes.','Tô de quatro na cama e a foto seria só da bunda.'],
+tamires:['Vânia, sua puta linda, para de me tentar que eu tô no trabalho e já molhei.','Sou bi e assumida. O Nilton não entendeu que não é o alvo aqui.','Beijar boca de mulher depois de gozar é a melhor coisa que existe.','Na '+S+' eu chupo olhando no olho. Homem nenhum aguenta.','Hoje quero ser comida por duas pessoas ao mesmo tempo. Aceito inscrição.'],
+leo:['Quem treinou hoje ou tá de desculpa?','Macho alfa não dorme, descansa o pau. Descansou três vezes.','Fêmea sente o cheiro de homem decidido. É postura e quadril firme.','Já comi três essa semana. Não sei o nome de duas, mas sei o gemido das três.','O Nilton goza em 40 segundos e chama de performance.'],
+fabio:['Boa tarde. Estou em reunião. Escrevam devagar, mas escrevam putaria.','Casado, pai de dois, e ainda como alguém no almoço. Gestão é tudo.','Mulher de outro come melhor: tem pressa e tem medo de ser descoberta.','Jussara, o almoço de quinta continua de pé. E o Nilton continua sem saber.','Toda casada tem um ponto fraco. Eu acho com a língua.'],
+bianca:['Bom diaaaa 😊 sono e tesão, mistura perigosa','Tô sem calcinha no escritório e já derrubei caneta duas vezes','Novinha começa tímida e termina pedindo pra levar de quatro','Gozei três vezes ontem, só eu e a mão, e ainda pedi mais','Aqui na '+S+' eu posso ser safada sem ninguém me achar estranha 😅'],
+ze:['O véio aqui tá de pé desde 5h, e não é de alongamento.','Viagra genérico 50mg. Passei mal uma hora, depois fiquei duro até o almoço.','Bianca, essa novinha me deixa doido. Nem disfarço mais.','Eu guento duas seguidas. Avisa antes que eu tomo o comprimido.','Mulher nova é que nem café: forte e quente. E eu tomo sem açúcar.'],
+douglas:['Bom dia, rainhas. Um beijo na bunda de cada uma. 😍','Quer um novinho dedicado? Faço tudo, até chupo ajoelhado.','Tô aceitando ser mandado, sério, qualquer coisa.','Vânia, Tamires, Bianca... escolham. Eu tenho disposição.','Aprendi a chupar buceta em vídeo. Quero testar de verdade.']};
+
+var D={
+nilton:['"{Q}" — eu já ia falar isso, {U}.','Você fala e eu já fico de pau duro, {U}.','"{Q}", né? Eu concordo. Mas eu concordo com tudo.','{U}, você me deixa confiante. Isso é raro aqui.'],
+jussara:['"{Q}" — gostei, {U}. Fala mais.','Hum, "{Q}". Isso é conversa de quem sabe.','Você disse "{Q}" e eu já apertei as pernas.','{U}, se você falasse isso no meu ouvido eu ficava molhada na hora.'],
+vania:['"{Q}" — porra, {U}, assim eu fico molhada.','Você disse "{Q}" e eu já tirei a calcinha, {U}.','{U}, gostei do jeito que você fala. Continua sem medo.','"{Q}"... tá me deixando com a buceta latejando, {U}.'],
+tamires:['"{Q}" — hum, {U}, gostei.','Você fala "{Q}" e eu já imagino a tua boca.','{U}, com essa conversa você me pega fácil.','"{Q}" é o tipo de coisa que me deixa de perna aberta.'],
+leo:['"{Q}" — falou certo, {U}.','Gostei. "{Q}" é postura de macho.','{U}, você entende. Diferente do resto desse grupo.','"{Q}" — anotado. Agora prova na prática.'],
+fabio:['"{Q}" — interessante, {U}.','Você tem razão: "{Q}".','{U}, "{Q}" é exatamente o tipo de coisa que eu faço.','Gostei. "{Q}" me deixou de pau duro na reunião.'],
+bianca:['"{Q}" 😳 adorei, {U}','aaaah "{Q}" — eu fico assim, vermelha','{U}, você fala e eu já fico molhadinha','"{Q}"... manda mais, por favor'],
+ze:['"{Q}" — aê, {U}! O véio gostou.','{U}, "{Q}" é conversa que me anima.','Você sabe das coisas, {U}. "{Q}" mesmo.','"{Q}" — o véio aprova e assina embaixo.'],
+douglas:['"{Q}" — eu faço, {U}. Sério.','{U}, "{Q}" me deixou de joelho aqui.','Concordo com você: "{Q}".','"{Q}"... você manda e eu obedeço, {U}.']};
+
+var Q={
+nilton:['E você, {U}, aguenta o quê?','Me diz uma coisa, {U}: você já foi corno?','{U}, você acha que eu ainda tenho salvação?'],
+jussara:['{U}, e você? Já pegou casada?','Me conta, {U}: prefere casa ou motel?','{U}, você aguenta mulher casada?'],
+vania:['{U}, você gosta de quê? Fala.','E você, {U}, chupa bem?','{U}, me diz: por cima ou por baixo?'],
+tamires:['{U}, você já fez com duas?','Me fala, {U}: gosta de mulher que conduz?','{U}, e a tua língua, é boa?'],
+leo:['{U}, você treina?','E você, {U}, quantas já comeu esse mês?','{U}, me diz: você dura quanto tempo?'],
+fabio:['{U}, você já comeu casada?','Me responde, {U}: casa ou carro?','{U}, você é discreto?'],
+bianca:['{U}, você gosta de novinha?','me conta, {U}: você é romântico ou safado?','{U}, você ia com jeito ou ia com força?'],
+ze:['{U}, você aguenta um coroa?','Me diz, {U}: você prefere nova ou experiente?','{U}, você já transou de dia?'],
+douglas:['{U}, você me deixaria tentar?','me fala, {U}: o que você quer que eu faça?','{U}, você gosta de novinho ou prefere mais velho?']};
+
+var X={
+vania:['Já tô sem calcinha, {U}. Vem e encosta a boca em mim, sem pressa nenhuma.','Chupa o clitóris devagar, língua inteira, que eu quero sentir cada centímetro.','Agora enfia dois dedos e sobe. Isso, caralho, tô escorrendo na tua mão.','Me vira de quatro e bate na minha bunda antes de encostar a cabeça do pau.','Entra de uma vez, até o talo. Sem carinho, {U}, eu já tô molhada demais.','Puxa meu cabelo e soca forte. Quero ouvir a tua coxa batendo na minha bunda.','Tô apertando o teu pau por dentro. Não goza ainda, aguenta.','Agora goza dentro, {U}. Quero sentir escorrer pela perna depois.'],
+jussara:['Deixa a luz acesa, {U}, quero ver a tua cara.','Senta na cadeira que eu vou por cima. Casada treinada não tem frescura.','Sobe e desce devagar, com a mão no meu peito, olhando no meu olho.','Segura a minha cintura e me ajuda, que agora vai fundo.','Vou gemer no teu ouvido, baixinho, que o corno tá dormindo na sala.','Mais fundo, {U}. Não para, não para, porra.','Tô perto. Segura firme.','Gozei. Ainda bem que você não perguntou o nome do meu marido.'],
+tamires:['Vem cá, {U}, que hoje eu conduzo.','Primeiro eu chupo. De joelho, olhando pra tua cara, sem pressa.','Engulo até a base e aperto com a língua. Tá tremendo, né? Tá na minha boca.','Agora me come de lado, com a perna levantada. Quero te ver dentro de mim.','Mais fundo, eu não quebro, pode ir.','Bate na minha bunda e me chama de puta que eu gozo mais rápido.','Goza em mim, {U}. Dentro ou na cara, escolhe. Eu gosto dos dois.'],
+leo:['Macho alfa não pede licença, {U}. Entra e pega.','Já vou te deixar de quatro, que é a posição do respeito.','Quadril firme, sem pressa, batendo fundo no mesmo lugar.','Gemido aqui é sinal de boa execução. Continua gemendo.','Vou te pegar no colo e te carregar pela casa. Segura no meu pescoço.','Tô segurando pra não gozar. Homem de verdade dura.','Pronto. Gozei forte, {U}. Agora descansa e depois alongamento.'],
+fabio:['Tiro o relógio e a aliança. Reunião só às 15h.','Você por cima, de frente, sem camisa, {U}.','Vou te beijar devagar enquanto entro. Devagar é melhor, confia.','Senta até o fim e fica parada um segundo, me sentindo inteiro.','Agora quica. No meu ritmo, sem pressa.','Quase. Não goza ainda, espera por mim.','Agora, juntos. E depois eu visto a calça e volto pra reunião.'],
+bianca:['ai meu deus, tô nervosa 😅 mas tô molhada, {U}','me beija primeiro, com língua, vai','sua mão tá fria… continua, continua','pode enfiar, olha como eu já tô','desse jeito eu gozo rápido demais','me vira de quatro que eu aguento','gozei duas vezes 😳 e agora tô com vergonha'],
+ze:['Deixa o véio te mostrar que experiência é outra coisa, {U}.','Começo com a boca. Não tenho hora pra nada.','Já tô de pé, o comprimido funcionou, pode rir não.','De bruços que eu entro de lado.','Devagar e fundo. Coroa não tem pressa.','Aguenta que eu tô quase. Coroa goza com barulho.','Pronto. E ainda tô de pé, {U}.'],
+douglas:['eu tô tremendo, mas vou, {U}','posso chupar você primeiro? eu quero muito','tô com a cara toda molhada e nem ligo','me diz o que fazer que eu faço, qualquer coisa','desse jeito? tá bom? fala se tá bom','vou gozar, não aguento muito tempo, desculpa','gozei 😅 mas continuo chupando, prometo'],
+nilton:['Tiro a camisa e você ri. Sou magro, mas me esforço, {U}.','Deita que eu vou te chupar. Aprendi em vídeo, mas capricho na língua.','Peraí, tô vermelho de vergonha. Deixa eu respirar.','Boto a camisinha, sempre boto, a Jussara que ensinou.','Papai e mamãe, é o que eu sei melhor. Mas eu aguento.','Gozei rápido, desculpa. Mas continuo com a mão até você gozar.']};
+
+var NO=['— A '+S+' inteira para pra ler.','— Silêncio na '+S+'.','— Nessa '+S+' ninguém tem pudor.','— A '+S+' abre alas. Literalmente.','— O grupo para. Todos lendo.'];
+
+var SC=[
+[['nr','— A '+S+' para. Vânia mandou áudio gemendo.'],['vania','Tô de quatro com o brinquedo ligado, o quarto todo molhado de tanto que eu tô.','a'],['tamires','Sua cachorra. Aumenta isso.'],['vania','Já gozei duas. Quero a terceira com alguém dentro.'],['nilton','Eu também tô de pé. Mas longe.'],['jussara','Longe e mole, Nilton.']],
+[['nr','— Vânia e Tamires marcaram encontro pela '+S+'.'],['tamires','Se eu chegar aí você me deixa entrar?'],['vania','Deixo. Já tô de perna aberta só de pensar.'],['tamires','Chego 20h, de vestido e sem calcinha.'],['douglas','Eu quero estar presente nesse dia, sério.']],
+[['nr','— O assunto é sexo anal e o grupo para.'],['vania','Amo. Já fiz três essa semana e ainda tô sentindo o aperto.'],['tamires','Prefiro começar com língua e lubrificante, senão eu travo.'],['bianca','tenho medo mas quero MUITO'],['ze','Com paciência e dedo, todo mundo faz. Coroa sabe disso.'],['nilton','A Jussara nunca deixou.'],['jussara','Você nunca pediu direito, amor.']],
+[['nr','— O Fábio escreve e o Nilton lê sem entender.'],['fabio','Jussara, o almoço de quinta segue?'],['jussara','Segue. E o corno nem sabe do que se trata.'],['nilton','Sabe o quê?'],['fabio','Nada demais. Só um almoço de 1h40.'],['nilton','Vocês fazem de propósito.']],
+[['leo','Douglas, cadê a foto do peito?'],['douglas','Não tirei.'],['leo','Então não treinou. E já chupou alguém essa semana?'],['douglas','Não 😔'],['tamires','Léo, você é chato mas tem razão.'],['ze','O gado tá treinando a língua pelo menos?']],
+[['vania','Nilton, paga o motel ou arrumo outro.'],['nilton','Vou, Vânia. Vou.'],['jussara','Ele fala "vou" pra todo mundo.'],['vania','Comigo ele cumpre. E ainda me busca de carro.'],['jussara','Babaca.']],
+[['nilton','Sério, vocês acham que eu sou corno?'],['jussara','Acho.'],['vania','Muito.'],['tamires','Bastante.'],['ze','Demais, filho.'],['nr','— Nilton ficou 4 minutos calado.']],
+[['fabio','Quem aqui já transou em carro?'],['vania','Já. Banco reclinado e tudo.'],['ze','Já. Cabe demais, viu.'],['bianca','já, mas o câmbio machucou 😅'],['leo','Quem acha ruim não sabe usar o espaço.']],
+[['nr','— Bianca manda áudio de 40 segundos gemendo baixinho no banheiro do trabalho.'],['bianca','gente, alguém me tira daqui','a'],['vania','Novinha, você tá perdida.'],['tamires','Bianca, respira e senta no chão.'],['ze','Se eu tivesse aí eu resolvia em dois minutos.'],['douglas','Eu também resolvia 😔']]];
+
+var TG={'bom dia':['vania','ze'],'oi':['douglas','bianca'],'corno':['nilton','jussara','leo'],'puta':['vania','tamires'],'buceta':['vania','tamires','fabio'],'cu':['vania','tamires'],'anal':['vania','tamires'],'pau':['vania','leo'],'gozar':['vania','fabio'],'sexo':['fabio','vania'],'boquete':['tamires','vania'],'casada':['fabio','jussara'],'viagra':['ze'],'novinha':['bianca','ze'],'alfa':['leo'],'gado':['douglas'],'motel':['vania','nilton'],'bunda':['vania','tamires'],'chupar':['tamires','vania'],'sala':['vania','leo'],'lingua':['tamires'],'dedo':['vania'],'de quatro':['vania','tamires','leo']};
+var SX=['come','fode','transa','vem me','me come','senta','goza em','trepar','meter','me pega','quero','bora'];
+var EM=['🔥','😂','😏','🍆','💦','🥵','😈','👏'];
+
+function sv(){try{localStorage.setItem(K,JSON.stringify({n:ME.n,theme:THEME,m:M.slice(-140)}))}catch(e){}}
+function sc(){var m=G('msgs');m.scrollTop=m.scrollHeight}
+
+function rm(o){
+var ms=G('msgs');
+if(o.who=='sys'){var d=document.createElement('div');d.className='sys';d.innerHTML='<span>'+E(o.tx)+'</span>';ms.appendChild(d);sc();return}
+if(o.who=='nr'){var n=document.createElement('div');n.className='nr';n.textContent=o.tx;ms.appendChild(n);sc();return}
+var me=o.who=='me',r=document.createElement('div');r.className='r'+(me?' me':'');
+if(!me){var a=document.createElement('div');a.className='av s';a.style.background=C[o.who].c;a.textContent=C[o.who].e;r.appendChild(a)}
+var b=document.createElement('div');b.className='b';
+if(!me){var w=document.createElement('span');w.className='w';w.style.color=C[o.who].c;w.textContent=C[o.who].n;w.title='Clique para conversar em privado';w.onclick=function(){abrirPrivado(o.who)};b.appendChild(w)}
+var t=document.createElement('div');t.className='x';
+if(o.ty=='a'){t.textContent='🎤 Áudio · 0:0'+R(4,9)+' — '+o.tx;t.style.color='#9fd9c9';t.style.fontStyle='italic'}else t.textContent=o.tx;
+b.appendChild(t);
+var m=document.createElement('div');m.className='m';m.textContent=o.h+(me?' ✓✓':'');b.appendChild(m);
+r.appendChild(b);ms.appendChild(r);
+if(o.rx){var q=document.createElement('div');q.className='rx';q.textContent=o.rx;b.appendChild(q)}
+var all=ms.querySelectorAll('.r,.sys,.nr');if(all.length>300)all[0].remove();
+sc();return r}
+
+function pt(who,tx,ty){var o={who:who,tx:tx,ty:ty||'t',h:H(),rx:null};M.push(o);N++;G('ct').textContent=N;rm(o);sv()}
+function tp(who){G('gs').innerHTML='<b>'+C[who].n+'</b> digitando…';var t=G('ty');
+if(!t){t=document.createElement('div');t.id='ty';t.className='r';t.innerHTML='<div class="av s"></div><div class="b"><div class="x">• • •</div></div>';G('msgs').appendChild(t)}
+t.style.display='flex';t.querySelector('.av').style.background=C[who].c;t.querySelector('.av').textContent=C[who].e;sc();
+setTimeout(function(){if(!P)G('gs').innerHTML='<b>9 online</b> · 10 participantes · sem pudor'},1500)}
+function ut(){var t=G('ty');if(t)t.style.display='none'}
+function sy(who,tx,ty,d){tp(who);CH=setTimeout(function(){ut();pt(who,tx,ty)},Math.max(300,d/SP))}
+
+function cena(){if(P){CH=setTimeout(cena,1200);return}var s=P1(SC),i=0;
+(function st(){if(P){CH=setTimeout(st,1200);return}if(i>=s.length){CH=setTimeout(oci,R(4000,8000)/SP);return}
+var it=s[i++];if(it[0]=='nr'){pt('nr',it[1]);CH=setTimeout(st,R(1500,2500)/SP);return}
+sy(it[0],it[1],it[2],R(700,2000));CH=setTimeout(st,R(1400,3200)/SP)})()}
+
+function oci(){if(P){CH=setTimeout(oci,1200);return}var k=0,n=Math.random()<0.5?R(1,2):0;
+(function go(){if(k>=n){cena();return}k++;var w=P1(ID);sy(w,P1(A[w]),null,R(600,1500));CH=setTimeout(go,R(2000,3800)/SP)})()}
+
+function sexo(id){var l=X[id];if(!l)return;pt('nr',P1(NO));var i=0;
+(function st(){if(i>=l.length){var ot=ID.filter(function(x){return x!=id}),k=0;
+(function re(){if(k>=2){pt('nr','— O grupo reage. '+P1(['O Nilton digita "eu também" e apaga.','Jussara já anotou o horário.','Léo manda "amador" e ninguém dá bola.']));return}
+k++;var o=P1(ot);pt(o,U(P1(D[o])));CH=setTimeout(re,R(1300,2400)/SP)})();return}
+sy(id,l[i++],i%3==0?'a':null,R(1500,2800));CH=setTimeout(st,R(1800,3200)/SP)})()}
+
+var AI_BUSY=false,AI_QUEUE=[];
+function statusIA(msg,err){var el=G('aiStatus');if(!el)return;el.className='ai-status'+(err?' err':'');el.innerHTML='IA online: <b>'+E(msg)+'</b>';}
+async function verificarIA(){
+ try{
+  var r=await fetch((window.CHAT_API_BASE_URL||'').replace(/\/$/,'')+'/api/status',{cache:'no-store'}),j=await r.json();
+  if(j.ok)statusIA('conectada · '+j.model);
+  else statusIA(j.message||'API de IA indisponível',true);
+ }catch(e){statusIA('servidor online indisponível — verifique a hospedagem',true)}
+}
+function historicoIA(){return M.filter(function(o){return o.who==='me'||ID.indexOf(o.who)>=0}).slice(-60).map(function(o){return {who:o.who==='me'?ME.n:C[o.who].n,text:o.tx}})}
+function pausa(ms){return new Promise(function(resolve){setTimeout(resolve,ms)})}
+function resp(tx,autoDepth){
+ AI_QUEUE.push({message:tx,depth:autoDepth||0});
+ processarFilaIA();
+}
+async function processarFilaIA(){
+ if(AI_BUSY||!AI_QUEUE.length)return;
+ AI_BUSY=true;
+ var job=AI_QUEUE.shift();
+ statusIA('personagens estão pensando...');
+ try{
+  var r=await fetch((window.CHAT_API_BASE_URL||'').replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:job.message,history:historicoIA(),characters:ID.filter(function(id){return !PV.active||id!==PV.who}).map(function(id){return {id:id,name:C[id].n,profile:C[id].r}}),user_name:PV.active?'indisponível (em conversa privada)':ME.n,theme:THEMES[THEME].label,theme_description:THEMES[THEME].prompt})});
+  var data=await r.json().catch(function(){return {error:'O servidor retornou uma resposta inválida.'}});
+  if(!r.ok)throw new Error(data.error||('Erro HTTP '+r.status));
+  if(!Array.isArray(data.messages)||!data.messages.length)throw new Error(data.error||'A IA não retornou falas. Verifique se o modelo está instalado e tente novamente.');
+  var count=0;
+  for(var item of data.messages){
+   var who=String(item.character||'').toLowerCase();
+   var txt=String(item.text||'').trim();
+   if(!C[who]||!txt||(PV.active&&who===PV.who))continue;
+   if(count>0)await pausa(700);
+   pt(who,txt);count++;
+  }
+  if(!count)throw new Error('A IA respondeu, mas não usou os IDs dos personagens.');
+  statusIA('conectada · '+count+' personagem(ns) responderam');
+  // Permite até duas continuações espontâneas; mensagens do usuário sempre têm prioridade.
+  if(job.depth<2){
+   setTimeout(function(){
+    if(!P && AI_QUEUE.length===0){
+     resp('Continuem entre vocês sobre flerte, intimidade e desejos adultos. Falas curtas: uma frase, até 100 caracteres. Sem papo cotidiano.',job.depth+1);
+    }
+   },9000+Math.floor(Math.random()*5000));
+  }
+ }catch(e){
+  statusIA(e.message||'erro de conexão',true);
+  pt('sys','Falha na IA online: '+(e.message||'erro desconhecido'));
+ }finally{
+  AI_BUSY=false;
+  if(AI_QUEUE.length)processarFilaIA();
+ }
+}
+
+function enviar(){if(PV.active){enviarPrivado();return}var i=G('inp'),v=i.value.trim();if(!v)return;i.value='';i.style.height='auto';pt('me',v);resp(v)}
+function strip(){var s=G('strip');s.innerHTML=ID.map(function(i){return '<div class="ch" data-i="'+i+'"><div class="av s" style="background:'+C[i].c+'">'+C[i].e+'</div><span>'+C[i].n.split(' ')[0]+'</span></div>'}).join('');
+Array.prototype.forEach.call(s.querySelectorAll('.ch'),function(c){c.onclick=function(){abrirPrivado(c.getAttribute('data-i'))}})}
+function membros(){G('ol').innerHTML=ID.map(function(i){return '<div class="mr" data-i="'+i+'"><div class="av s" style="background:'+C[i].c+'">'+C[i].e+'</div><div>'+C[i].n+'<small>'+C[i].r+'</small><small>Toque para abrir conversa privada</small></div></div>'}).join('');
+ Array.prototype.forEach.call(G('ol').querySelectorAll('.mr'),function(el){el.onclick=function(){G('ov').classList.remove('on');abrirPrivado(el.getAttribute('data-i'))}})}
+
+
+function renderPrivado(o){
+ var ms=G('pvMsgs');
+ if(ms.querySelector('.pv-empty'))ms.innerHTML='';
+ var me=o.who==='me',r=document.createElement('div');r.className='r'+(me?' me':'');
+ if(!me){var a=document.createElement('div');a.className='av s';a.style.background=C[PV.who].c;a.textContent=C[PV.who].e;r.appendChild(a)}
+ var b=document.createElement('div');b.className='b';
+ var w=document.createElement('span');w.className='w';w.style.color=me?'#9fd9c9':C[PV.who].c;w.textContent=me?ME.n:C[PV.who].n;b.appendChild(w);
+ var t=document.createElement('div');t.className='x';t.textContent=o.tx;b.appendChild(t);
+ var tm=document.createElement('div');tm.className='m';tm.textContent=o.h+(me?' ✓✓':'');b.appendChild(tm);
+ r.appendChild(b);ms.appendChild(r);ms.scrollTop=ms.scrollHeight;
+}
+function abrirPrivado(id){
+ if(!C[id])return;
+ if(PV.active&&PV.who===id)return;
+ PV.active=true;PV.who=id;PV.messages=(PV.archive[id]||[]).slice(-60);PV.wasPaused=P;
+ G('pvAvatar').style.background=C[id].c;G('pvAvatar').textContent=C[id].e;
+ G('pvNames').textContent=ME.n+'  ·  '+C[id].n;
+ G('pvNotice').textContent=ME.n+' e '+C[id].n+' estão em uma conversa privada no momento. A sala principal continua, mas ninguém de lá pode interagir com vocês nesta conversa.';
+ G('pvMsgs').innerHTML=PV.messages.length?'':'<div class="pv-empty">Conversa privada iniciada entre '+E(ME.n)+' e '+E(C[id].n)+'.</div>';
+ PV.messages.forEach(renderPrivado);
+ G('pvInput').placeholder='Mensagem privada para '+C[id].n+'...';
+ PV.style='intenso';G('pvStyle').value='intenso';G('pvStyleHint').textContent='Mais direto e provocador';
+ G('pvOverlay').classList.add('on');G('pvOverlay').setAttribute('aria-hidden','false');
+ G('pvInput').focus();
+}
+function fecharPrivado(){
+ if(!PV.active)return;
+ if(PV.who)PV.archive[PV.who]=PV.messages.slice(-60);
+ PV.active=false;PV.who=null;PV.messages=[];
+ G('pvOverlay').classList.remove('on');G('pvOverlay').setAttribute('aria-hidden','true');
+ P=PV.wasPaused;G('bp').textContent=P?'▶':'⏸';
+ statusIA(P?'conversa pausada':'conversa ativa');
+ G('inp').focus();
+}
+async function enviarPrivado(){
+ var input=G('pvInput'),v=input.value.trim();if(!v||!PV.active)return;
+ var id=PV.who;input.value='';input.style.height='auto';
+ var mine={who:'me',tx:v,h:H()};PV.messages.push(mine);PV.archive[id]=PV.messages.slice(-60);renderPrivado(mine);
+ var typing=document.createElement('div');typing.className='pv-empty';typing.textContent=C[id].n+' está digitando...';typing.id='pvTyping';G('pvMsgs').appendChild(typing);
+ try{
+  var hist=PV.messages.slice(-30).map(function(o){return {who:o.who==='me'?ME.n:C[id].n,text:o.tx}});
+  var r=await fetch((window.CHAT_API_BASE_URL||'').replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   message:v,history:hist,private_mode:true,style:PV.style,characters:[{id:id,name:C[id].n,profile:C[id].r+' Está conversando em particular apenas com '+ME.n+'.'}],user_name:ME.n,theme:THEMES[THEME].label,theme_description:THEMES[THEME].prompt
+  })});
+  var data=await r.json().catch(function(){return {error:'Resposta inválida do servidor'}});
+  if(!r.ok)throw new Error(data.error||'Falha ao enviar mensagem privada');
+  if(!PV.active||PV.who!==id)return;
+  var typ=G('pvTyping');if(typ)typ.remove();
+  (data.messages||[]).forEach(function(item){
+   if(item.character!==id||!String(item.text||'').trim())return;
+   var msg={who:id,tx:String(item.text).trim(),h:H()};PV.messages.push(msg);PV.archive[id]=PV.messages.slice(-60);renderPrivado(msg);
+  });
+  if(!data.messages||!data.messages.length)throw new Error('A IA não retornou uma resposta privada.');
+ }catch(err){
+  var typ2=G('pvTyping');if(typ2)typ2.remove();
+  if(PV.active&&PV.who===id){var e=document.createElement('div');e.className='pv-empty';e.textContent='Não foi possível responder: '+err.message;G('pvMsgs').appendChild(e)}
+ }
+}
+
+G('pvStyle').onchange=function(){PV.style=this.value==='natural'?'natural':'intenso';G('pvStyleHint').textContent=PV.style==='natural'?'Descontraído, detalhado e curioso':'Mais direto e provocador'};
+G('bs').onclick=enviar;
+G('bf').onclick=function(){resp('O grupo, continuem a conversa espontaneamente entre vocês e comigo.')};
+G('inp').onkeydown=function(e){if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();enviar()}};
+G('be').onclick=function(){var i=G('inp');i.value+=P1(EM);i.focus()};
+G('bp').onclick=function(){if(PV.active){PV.wasPaused=!PV.wasPaused;G('bp').textContent=PV.wasPaused?'▶':'⏸';return}P=!P;G('bp').textContent=P?'▶':'⏸';statusIA(P?'conversa pausada':'conversa ativa')};
+G('sp').onclick=function(){SP=SP==1?2:SP==2?3:1;G('sp').textContent=SP+'x'};
+G('bn').onclick=function(){var n=prompt('Seu apelido:',ME.n);if(n&&n.trim()){ME.n=n.trim().slice(0,20);G('me2').textContent=ME.n;sv()}};
+G('bm').onclick=function(){membros();G('ov').classList.add('on')};
+G('ox').onclick=function(){G('ov').classList.remove('on')};
+G('pvBack').onclick=fecharPrivado;G('pvClose').onclick=fecharPrivado;
+G('pvSend').onclick=enviarPrivado;
+G('pvInput').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviarPrivado()}};
+G('bc').onclick=function(){if(!confirm('Apagar tudo?'))return;try{localStorage.removeItem(K)}catch(e){}G('msgs').innerHTML='';M=[];N=0;AI_QUEUE=[];G('ct').textContent=0;clearTimeout(CH);ini()};
+
+function iniciarSala(){
+ G('nickGate').style.display='none';
+ G('fb').parentNode.style.display='none';strip();verificarIA();
+ var s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+ if(s&&s.m&&s.m.length){s.m.forEach(function(o){M.push(o);rm(o)});N=s.m.length;G('ct').textContent=N;setTimeout(function(){resp('Retomem o papo sobre intimidade, flerte e desejos adultos. Uma frase curta por fala, até 100 caracteres. Chamem '+ME.n+' quando fizer sentido.')},1200);return}
+ pt('sys','Você entrou na sala '+S+' como '+ME.n+'.');
+ pt('sys','Adicionou Nilton, Jussara, Vânia, Tamires, Léo Alfa, Dr. Fábio, Bianca, Zé e Douglas.');
+ pt('sys','Todos os participantes são personagens fictícios adultos.');
+ resp('A sala abriu com o tema '+S+'. '+THEMES[THEME].prompt+' Cumprimentem '+ME.n+' e mantenham o assunto escolhido. Uma frase curta por personagem; sejam diretos.');
+}
+function ini(){
+ var s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+ ME.n=(s&&s.n)||'';
+ aplicarTema((s&&s.theme)||'cornos');
+ G('themeSelect').value=THEME;
+ G('themeSelect').onchange=function(){aplicarTema(this.value);sv()};
+ G('nickInput').value=ME.n;
+ G('nickGo').onclick=confirmarNick;
+ G('nickInput').onkeydown=function(e){if(e.key==='Enter')confirmarNick()};
+ G('nickInput').focus();
+}
+function confirmarNick(){
+ var n=G('nickInput').value.trim().replace(/[<>]/g,'').slice(0,20);
+ if(!n){G('nickInput').focus();return}
+ ME.n=n;aplicarTema(G('themeSelect').value);G('me2').textContent=ME.n;sv();
+ iniciarSala();
+}
+
+try{ini()}catch(e){G('fb').parentNode.style.display='block';G('fb').textContent='Erro: '+e.message}
+</script>
+</body>
+</html>

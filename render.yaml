@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: chat-ia-backend
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CHAT_MODEL
+        value: gpt-4o-mini
+      - key: CHAT_API_BASE_URL
+        value: https://api.openai.com/v1
+      - key: ALLOWED_ORIGINS
+        value: '*'
